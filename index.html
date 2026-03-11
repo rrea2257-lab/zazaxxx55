@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Venn Territory - ศึกชิงพื้นที่เวนน์-ออยเลอร์</title>
+    <style>
+        :root {
+            --bg-color: #0d0d1a;
+            --panel-bg: #14142b;
+            --text-color: #e2e8f0;
+            --accent: #e94560;
+            --target-color: #00f3ff;
+            --player-color: #ff00ea;
+            --win-color: #00ff88;
+            --error-color: #ff3333;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            margin: 0;
+            padding: 10px;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            color: var(--accent);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.7);
+            font-size: 1.8rem;
+        }
+        @media (min-width: 600px) { h1 { font-size: 2.5rem; } }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--panel-bg);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .score-display {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.1rem;
+            color: var(--target-color);
+            text-shadow: 0 0 5px var(--target-color);
+        }
+
+        .mission-box {
+            background: rgba(233, 69, 96, 0.1);
+            border: 2px solid var(--accent);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: inset 0 0 10px rgba(233, 69, 96, 0.2);
+            transition: border-color 0.3s;
+        }
+        .mission-box strong { color: var(--accent); }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        @media (min-width: 600px) {
+            .game-area { flex-direction: row; justify-content: center; gap: 20px; }
+        }
+
+        .board { margin: 0; width: 100%; max-width: 320px; }
+        h3 { margin: 5px 0; font-size: 1rem; text-transform: uppercase; }
+
+        canvas {
+            background: #0f172a;
+            border: 3px solid rgba(67, 56, 202, 0.5);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            width: 100%;
+            height: auto;
+            max-width: 280px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .controls {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #expr-input {
+            width: 100%;
+            font-size: 1.4rem;
+            padding: 12px;
+            text-align: center;
+            background: rgba(15, 52, 96, 0.5);
+            color: #fff;
+            border: 2px solid var(--target-color);
+            border-radius: 10px;
+            letter-spacing: 2px;
+            font-family: monospace;
+            cursor: default;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            transition: all 0.2s;
+        }
+        #expr-input::placeholder { color: rgba(255,255,255,0.5); }
+        #expr-input:focus { outline: none; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .buttons button {
+            background: linear-gradient(145deg, #16213e, #0f172a);
+            color: var(--text-color);
+            border: 2px solid var(--target-color);
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            text-transform: uppercase;
+            font-weight: bold;
+            flex: 1 0 calc(20% - 8px); /* 5 buttons per row on small screens */
+            max-width: calc(20% - 8px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        @media (min-width: 480px) { .buttons button { flex: 1 0 calc(16.66% - 8px); max-width: calc(16.66% - 8px); } }
+        @media (min-width: 600px) { .buttons button { flex: 0 0 auto; max-width: none; font-size: 1.2rem; padding: 10px 18px; } }
+
+        .buttons button:hover {
+            background: var(--target-color);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        .buttons button:active { transform: scale(0.95); box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .actions button {
+            background: linear-gradient(145deg, #e94560, #a11f3c);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+            transition: all 0.2s;
+            flex: 1 1 auto;
+            max-width: 250px;
+        }
+        .actions button#clear-btn { background: linear-gradient(145deg, #555, #333); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .actions button:hover { opacity: 0.9; transform: translateY(-3px); }
+        .actions button:active { transform: scale(0.97); }
+
+        #message {
+            margin-top: 15px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            min-height: 35px;
+            width: 100%;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+        .win { color: var(--win-color); text-shadow: 0 0 15px var(--win-color); animation: pulseWin 1s infinite; }
+        .error { color: var(--error-color); text-shadow: 0 0 15px var(--error-color); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseWin { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+        .animate-shake { animation: shake 0.3s; }
+        .win-flash { border-color: var(--win-color) !important; box-shadow: 0 0 30px rgba(0, 255, 136, 0.6) !important; }
+        .error-flash { border-color: var(--error-color) !important; box-shadow: 0 0 30px rgba(255, 51, 51, 0.6) !important; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="game-container">
+    <div class="score-display">คะแนน: <span id="score-text">0</span></div>
+    <h1>Venn Territory 🎯</h1>
+    <p style="margin-top: 0; font-size: 0.9rem; color: rgba(255,255,255,0.7);">ศึกชิงพื้นที่เวนน์-ออยเลอร์</p>
+    
+    <div class="mission-box" id="mission-box">
+        <strong>ภารกิจด่านที่ <span id="level-display">1</span>:</strong> 
+        <span id="mission-text">กำลังโหลดภารกิจ...</span>
+    </div>
+
+    <div class="game-area">
+        <div class="board">
+            <h3 style="color: var(--target-color);">เป้าหมายที่ต้องยึด</h3>
+            <canvas id="target-canvas" width="280" height="180"></canvas>
+        </div>
+        <div class="board">
+            <h3 style="color: var(--player-color);">พื้นที่ของคุณ</h3>
+            <canvas id="player-canvas" width="280" height="180"></canvas>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="expr-input" readonly placeholder="สร้างสมการทางเซตที่นี่...">
+        <div class="buttons">
+            <button onclick="addToken('A')">A</button>
+            <button onclick="addToken('B')">B</button>
+            <button onclick="addToken('∪')">∪</button>
+            <button onclick="addToken('∩')">∩</button>
+            <button onclick="addToken('-')">-</button>
+            <button onclick="addToken('\'')">'</button>
+            <button onclick="addToken('(')">(</button>
+            <button onclick="addToken(')')">)</button>
+        </div>
+        <div class="actions">
+            <button onclick="clearExpr()" id="clear-btn">ล้าง</button>
+            <button onclick="checkWin()">โจมตี!</button>
+        </div>
+    </div>
+    
+    <div id="message"></div>
+</div>
+
+<script>
+    // --- โครงสร้างด่าน ---
+    const levels = [
+        { desc: "ยึดพื้นที่ของเซต A ทั้งหมด (A)", expected: (A,B) => A },
+        { desc: "ยึดพื้นที่ของเซต B ทั้งหมด (B)", expected: (A,B) => B },
+        { desc: "ยึดเฉพาะพื้นที่ที่ A และ B ทับซ้อนกัน (A ∩ B)", expected: (A,B) => A && B },
+        { desc: "ยึดพื้นที่ A และ B ทั้งหมดรวมกัน (A ∪ B)", expected: (A,B) => A || B },
+        { desc: "ยึดพื้นที่ A แต่ไม่เอาส่วนที่เกี่ยวกับ B เลย (A - B)", expected: (A,B) => A && !B },
+        { desc: "ยึดพื้นที่ B แต่ไม่เอาส่วนที่เกี่ยวกับ A เลย (B - A)", expected: (A,B) => !A && B },
+        { desc: "ยึดพื้นที่ทั้งหมดที่อยู่ 'นอกเหนือ' จากวง B (B')", expected: (A,B) => !B },
+        { desc: "ยึดพื้นที่ 'นอกเหนือ' จากส่วนที่ทับซ้อนกัน ((A ∩ B)')", expected: (A,B) => !(A && B) },
+        { desc: "ยึดพื้นที่ A และ B แต่ไม่เอาตรงกลางที่ทับซ้อนกัน (A-B ∪ B-A)", expected: (A,B) => (A && !B) || (!A && B) },
+        { desc: "ยึดพื้นที่ทั้งหมด ยกเว้นวง A และ วง B ((A ∪ B)')", expected: (A,B) => !(A || B) },
+        { desc: "ภารกิจระดับสูง: ยึด A-B และพื้นที่นอก A กับ B (A-B ∪ (A ∪ B)')", expected: (A,B) => (A && !B) || (!A && !B) },
+        { desc: "ภารกิจสุดท้าย: ยึดเฉพาะขอบด้านนอกของ A และ B แต่ไม่เอาส่วนที่ทับซ้อนกัน (A∪B - A∩B)", expected: (A,B) => (A || B) && !(A && B) }
+    ];
+
+    let currentLevel = 0;
+    let currentExpr = "";
+    let score = 0;
+
+    // --- วาดแผนภาพลงบน Canvas ---
+    function drawVenn(canvasId, logicFn, fillRGB) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const imgData = ctx.createImageData(W, H);
+        const data = imgData.data;
+
+        // ค่ากำหนดวงกลม A และ B ให้ดูดี
+        const r = 60; // รัศมี
+        const ay = H/2, ax = W/2 - 45; // จุดศูนย์กลาง A
+        const by = H/2, bx = W/2 + 45; // จุดศูนย์กลาง B
+
+        // วาดจุดสีตามเงื่อนไขเซต
+        for(let i = 0; i < data.length; i += 4) {
+            let x = (i / 4) % W;
+            let y = Math.floor((i / 4) / W);
+
+            // ตรวจสอบว่าจุดอยู่ภายในวงกลม A หรือ B หรือไม่
+            let inA = Math.hypot(x - ax, y - ay) <= r;
+            let inB = Math.hypot(x - bx, y - by) <= r;
+
+            let isFill = false;
+            try { isFill = logicFn(inA, inB); } catch(e) {}
+
+            if (isFill) {
+                data[i] = fillRGB[0]; data[i+1] = fillRGB[1]; data[i+2] = fillRGB[2]; data[i+3] = 255;
+            } else {
+                // สีพื้นหลัง Canvas
+                data[i] = 15; data[i+1] = 23; data[i+2] = 42; data[i+3] = 255; 
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        // วาดเส้นขอบวงกลมและตัวหนังสือให้ชัดเจน
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath(); ctx.arc(ax, ay, r, 0, 2*Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, 2*Math.PI); ctx.stroke();
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('A', ax - r/2, ay - r/2);
+        ctx.fillText('B', bx + r/2, ay - r/2);
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('U', 8, 15); // เอกภพสัมพัทธ์
+    }
+
+    function loadLevel() {
+        document.getElementById('level-display').innerText = currentLevel + 1;
+        document.getElementById('mission-text').innerText = levels[currentLevel].desc;
+        document.getElementById('score-text').innerText = score;
+        clearExpr();
+        drawVenn('target-canvas', levels[currentLevel].expected, [0, 243, 255]); // สีฟ้า Target
+        updatePlayerCanvas();
+        document.getElementById('message').innerText = "เตรียมพร้อมโจมตี!";
+        document.getElementById('message').className = "";
+        
+        // Reset flash effects
+        document.getElementById('player-canvas').classList.remove('win-flash', 'error-flash');
+        document.getElementById('target-canvas').classList.remove('win-flash', 'error-flash');
+        document.getElementById('mission-box').style.borderColor = "";
+    }
+
+    // --- ระบบควบคุม Input ---
+    function addToken(token) {
+        currentExpr += token;
+        document.getElementById('expr-input').value = currentExpr;
+        vibrate(30); // สั่นสั้นๆ เมื่อกดปุ่ม
+        updatePlayerCanvas();
+    }
+
+    function clearExpr() {
+        currentExpr = "";
+        document.getElementById('expr-input').value = currentExpr;
+        vibrate(50);
+        updatePlayerCanvas();
+    }
+
+    // --- ระบบแปลงสมการเซตเป็นตรรกะ JavaScript ---
+    function evaluateSet(expr, A, B) {
+        if (!expr) return false;
+        // แปลงสัญลักษณ์เซต ให้เป็นสัญลักษณ์ตรรกศาสตร์
+        let parsed = expr
+            .replace(/A'/g, '(!A)')
+            .replace(/B'/g, '(!B)')
+            // Handle case where ' is added after a parenthesis like (A∪B)'
+            .replace(/\)'/g, ')===false') // A bit hacky but works for simple negations like (A U B)'
+            .replace(/∪/g, '||')
+            .replace(/∩/g, '&&')
+            .replace(/-/g, '&& !')
+            .replace(/'/g, '===false'); // Catch any remaining '
+
+        try {
+            // ใช้ Function constructor เพื่อประมวลผลสตริงตรรกะ
+            return new Function('A', 'B', `return !!(${parsed});`)(A, B);
+        } catch (e) {
+            return false; // ถ้าสมการผิดหลัก จะไม่ระบายสี
+        }
+    }
+
+    function updatePlayerCanvas() {
+        // วาดพื้นที่ของผู้เล่นเป็นสีชมพู
+        drawVenn('player-canvas', (A,B) => evaluateSet(currentExpr, A, B), [255, 0, 234]); 
+    }
+
+    // --- ตรวจสอบเงื่อนไขการชนะ ---
+    function checkWin() {
+        const msg = document.getElementById('message');
+        const container = document.getElementById('game-container');
+        const playerCanvas = document.getElementById('player-canvas');
+        const targetCanvas = document.getElementById('target-canvas');
+        const missionBox = document.getElementById('mission-box');
+
+        if (!currentExpr) {
+            vibrate([100, 50, 100]); // สั่นแบบผิดพลาด
+            msg.className = "error";
+            msg.innerText = "❌ กรุณาสร้างสมการก่อนโจมตี!";
+            playerCanvas.classList.add('error-flash');
+            setTimeout(() => playerCanvas.classList.remove('error-flash'), 500);
+            return;
+        }
+
+        let isCorrect = true;
+        const expectedFn = levels[currentLevel].expected;
+        
+        // ทดสอบตรรกะความจริงทั้ง 4 พื้นที่ (Truth Table)
+        const regions = [
+            {A: true, B: false}, // พื้นที่ A อย่างเดียว
+            {A: true, B: true},  // พื้นที่ทับซ้อน
+            {A: false, B: true}, // พื้นที่ B อย่างเดียว
+            {A: false, B: false} // พื้นที่ด้านนอกวงกลม (Universe)
+        ];
+
+        for (let r of regions) {
+            let pRes = evaluateSet(currentExpr, r.A, r.B);
+            let eRes = expectedFn(r.A, r.B);
+            if (pRes !== eRes) {
+                isCorrect = false;
+                break;
+            }
+        }
+
+        if (isCorrect) {
+            score += (currentLevel + 1) * 10; // เพิ่มคะแนน
+            vibrate([50, 100, 50, 200]); // สั่นแบบฉลองชัย
+            msg.className = "win";
+            msg.innerText = "🎉 ยึดพื้นที่สำเร็จ! พลานุภาพแห่งเซตจงสถิตอยู่กับท่าน...";
+            
+            // เอฟเฟกต์ชนะ
+            playerCanvas.classList.add('win-flash');
+            targetCanvas.classList.add('win-flash');
+            missionBox.style.borderColor = "var(--win-color)";
+            
+            setTimeout(() => {
+                currentLevel++;
+                if (currentLevel >= levels.length) {
+                    vibrate([100, 100, 100, 100, 500]);
+                    msg.innerText = "🏆 สุดยอด! ท่านคือลอร์ดแห่ง Venn Territory! เคลียร์ทุกด่าน!";
+                    currentLevel = 0; score = 0; // วนกลับด่านแรก
+                    setTimeout(loadLevel, 5000);
+                } else {
+                    loadLevel();
+                }
+            }, 2500);
+        } else {
+            vibrate([200, 100, 200]); // สั่นแบบโดนโจมตี
+            msg.className = "error";
+            msg.innerText = "❌ การโจมตีล้มเหลว! พื้นที่ยังไม่ตรงกับเป้าหมาย ลองปรับสมการใหม่!";
+            
+            // เอฟเฟกต์สั่นหน้าจอ
+            container.classList.add('animate-shake');
+            playerCanvas.classList.add('error-flash');
+            setTimeout(() => {
+                container.classList.remove('animate-shake');
+                playerCanvas.classList.remove('error-flash');
+            }, 500);
+        }
+    }
+
+    // ฟังก์ชันช่วยสั่นมือถือ (ถ้าเครื่องรองรับ)
+    function vibrate(pattern) {
+        if (navigator.vibrate) {
+            navigator.vibrate(pattern);
+        }
+    }
+
+    // เริ่มเกมเมื่อโหลดหน้าเว็บเสร็จ
+    window.onload = loadLevel;
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
